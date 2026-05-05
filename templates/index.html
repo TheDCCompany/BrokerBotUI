@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deal Sourcing — Houston Comptroller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Houston Comptroller · Deal Sourcing</p>
+          <h1>Find your next deal.</h1>
+          <p class="lede">
+            Describe your target companies in plain English. We match them from
+            20,000+ Houston-area businesses, find decision makers, and build a
+            downloadable Excel prospect list.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="stat-card">
+            <span class="stat-label">Companies indexed</span>
+            <strong>20,126</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Coverage</span>
+            <strong>Houston, TX</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Output</span>
+            <strong>Excel + preview</strong>
+          </div>
+        </div>
+      </section>
+
+      {% if error %}
+      <section class="panel error-panel">
+        <h2>Something went wrong</h2>
+        <p>{{ error }}</p>
+      </section>
+      {% endif %}
+
+      <section class="panel prompt-panel">
+        <form id="deal-form" class="prompt-form">
+          <label for="deal-prompt">Describe your target companies</label>
+          <textarea id="deal-prompt" rows="5" placeholder="Example: Find roofing contractors and specialty trade contractors in Houston with a focus on commercial work."></textarea>
+          <div class="prompt-actions">
+            <button type="submit" id="deal-btn">Generate Report</button>
+            <span class="helper" id="deal-status"></span>
+          </div>
+        </form>
+
+        <div class="prompt-chips">
+          <button type="button" class="chip" onclick="fillPrompt(this)">Find commercial roofing and specialty trade contractors in Houston</button>
+          <button type="button" class="chip" onclick="fillPrompt(this)">Find waste management and environmental services companies in Houston</button>
+          <button type="button" class="chip" onclick="fillPrompt(this)">Find HVAC, plumbing, and mechanical contractors in Houston</button>
+        </div>
+
+        <div id="deal-error" class="deal-error-msg" style="display:none"></div>
+      </section>
+
+      {% if recent_runs %}
+      <section class="panel runs-panel" style="margin-top:1rem">
+        <p class="eyebrow">Recent Reports</p>
+        <ul class="runs-list" id="runs-list">
+          {% for run in recent_runs %}
+          <li class="run-item">
+            <a href="/reports/{{ run.id }}" class="run-link">
+              <span class="run-prompt">{{ run.prompt[:90] }}{% if run.prompt|length > 90 %}…{% endif %}</span>
+              <span class="status-badge status-{{ run.status }}">{{ run.status }}</span>
+            </a>
+            <span class="run-meta">{{ run.completed_jobs }}/{{ run.expected_jobs }} jobs &middot; {{ run.created_at.strftime('%b %d %H:%M') }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+    </main>
+
+    <script>
+    function fillPrompt(btn) {
+      document.getElementById('deal-prompt').value = btn.textContent.trim();
+      document.getElementById('deal-prompt').focus();
+    }
+
+    (function () {
+      var form = document.getElementById('deal-form');
+      var btn  = document.getElementById('deal-btn');
+      var errDiv = document.getElementById('deal-error');
+      var statusSpan = document.getElementById('deal-status');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var prompt = document.getElementById('deal-prompt').value.trim();
+        if (!prompt) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Generating…';
+        statusSpan.textContent = 'Calling planner…';
+        errDiv.style.display = 'none';
+
+        fetch('/api/reports', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({prompt: prompt})
+        })
+        .then(function (r) { return r.json().then(function (d) { return {ok: r.ok, data: d}; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.data.error || 'Request failed');
+          window.location.href = '/reports/' + res.data.report_run_id;
+        })
+        .catch(function (err) {
+          errDiv.textContent = err.message;
+          errDiv.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Generate Report';
+          statusSpan.textContent = '';
+        });
+      });
+    }());
+    </script>
+  </body>
+</html>

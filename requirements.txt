@@ -1,0 +1,8 @@
+flask
+openai
+psycopg[binary]
+python-dotenv
+pydantic
+anthropic
+openpyxl
+pytest

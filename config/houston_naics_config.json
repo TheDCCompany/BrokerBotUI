@@ -1,0 +1,130 @@
+{
+  "include_prefixes": [
+    "31",
+    "32",
+    "33",
+    "42",
+    "48",
+    "49",
+    "213",
+    "211",
+    "237",
+    "238",
+    "562",
+    "532",
+    "333",
+    "332",
+    "331",
+    "4231",
+    "4233",
+    "4238",
+    "488"
+  ],
+  "categories": [
+    {
+      "codes": ["532412"],
+      "category": "construction_equipment_yards",
+      "description": "Construction equipment rental businesses that commonly require fenced outdoor storage, maintenance areas, trailer circulation, and yard-heavy industrial sites."
+    },
+    {
+      "codes": ["532490"],
+      "category": "commercial_equipment_storage",
+      "description": "Commercial equipment rental businesses that often need flexible industrial space with outdoor storage, service areas, and loading access."
+    },
+    {
+      "codes": ["4231"],
+      "category": "vehicle_and_truck_wholesalers",
+      "description": "Vehicle, truck, and related wholesalers that may require fleet parking, vehicle storage, transportation-oriented sites, and outside display or staging areas."
+    },
+    {
+      "codes": ["4233"],
+      "category": "building_material_distributors",
+      "description": "Lumber, roofing, masonry, and construction material suppliers that commonly need warehouse plus yard configurations for bulky inventory and truck loading."
+    },
+    {
+      "codes": ["4238"],
+      "category": "industrial_equipment_distributors",
+      "description": "Industrial machinery, parts, and equipment distributors that typically use warehouse space with outside storage, service areas, and loading capacity."
+    },
+    {
+      "codes": ["488"],
+      "category": "freight_terminal_and_transport_support",
+      "description": "Transportation support businesses such as freight terminals, staging facilities, and logistics support nodes that are strong industrial and IOS prospects."
+    },
+    {
+      "codes": ["333"],
+      "category": "industrial_machinery_manufacturing",
+      "description": "Machinery and equipment manufacturers that often require industrial buildings with production, assembly, storage, and truck access."
+    },
+    {
+      "codes": ["332"],
+      "category": "metal_fabrication_and_machine_shops",
+      "description": "Fabricated metal, welding, machining, and related operations that are classic users of small bay industrial, fabrication shops, and functional yard space."
+    },
+    {
+      "codes": ["331"],
+      "category": "primary_metals_and_heavy_materials",
+      "description": "Steel, aluminum, and primary metal businesses that often need heavy-duty industrial sites, outdoor material storage, and access for large truck movements."
+    },
+    {
+      "codes": ["213"],
+      "category": "oilfield_and_energy_service_yards",
+      "description": "Oilfield support and energy service businesses that frequently need pipe yards, equipment storage, laydown yards, and industrial service facilities."
+    },
+    {
+      "codes": ["211"],
+      "category": "energy_operators_and_field_support",
+      "description": "Oil and gas operators and related field support businesses that may require staging sites, support yards, and operational industrial properties."
+    },
+    {
+      "codes": ["237"],
+      "category": "heavy_civil_construction_yards",
+      "description": "Roadwork, utility, and infrastructure contractors that often use yard space for aggregate, pipe, equipment, fleet vehicles, and project staging."
+    },
+    {
+      "codes": ["238"],
+      "category": "specialty_trade_contractors",
+      "description": "Specialty contractors such as concrete, mechanical, roofing, and site-work firms that may require contractor yards, storage lots, fleet parking, or small industrial buildings."
+    },
+    {
+      "codes": ["562"],
+      "category": "waste_recycling_and_salvage",
+      "description": "Waste hauling, recycling, salvage, and scrap-related businesses that are often strong candidates for outdoor storage, truck circulation, and industrial land use."
+    },
+    {
+      "codes": ["31"],
+      "category": "consumer_and_light_manufacturing",
+      "description": "Food, apparel, wood, and other light manufacturing businesses that typically require production space, warehouse support, and industrial loading capability."
+    },
+    {
+      "codes": ["32"],
+      "category": "materials_processing_and_print_manufacturing",
+      "description": "Printing, paper, plastics, rubber, and related material-processing businesses that often need industrial facilities with storage, utility capacity, and truck access."
+    },
+    {
+      "codes": ["33"],
+      "category": "general_heavy_and_misc_manufacturing",
+      "description": "Broader manufacturing and fabrication users that occupy industrial buildings and may include assembly, equipment production, and heavier operational uses."
+    },
+    {
+      "codes": ["42"],
+      "category": "general_wholesale_distribution",
+      "description": "Wholesale distributors, supply houses, and merchant operators that commonly require warehouse space, loading areas, and regional distribution access."
+    },
+    {
+      "codes": ["48"],
+      "category": "general_transportation_and_fleet",
+      "description": "Transportation businesses including freight and fleet operators that may need truck parking, trailer storage, dispatch yards, and transportation-oriented industrial sites."
+    },
+    {
+      "codes": ["49"],
+      "category": "general_warehousing_and_storage",
+      "description": "Warehousing, storage, and fulfillment-related operators that are direct users of distribution buildings, storage facilities, and industrial logistics space."
+    },
+    {
+      "codes": ["532"],
+      "category": "general_equipment_rental",
+      "description": "Equipment rental businesses with varying degrees of outdoor storage, fleet parking, service activity, and yard usage."
+    }
+  ]
+}

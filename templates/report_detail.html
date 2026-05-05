@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report — Comptroller Deal Sourcing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><a href="/" class="back-link">&larr; Dashboard</a></p>
+          <h1 id="run-prompt" style="font-size:clamp(1.6rem,3vw,2.8rem);max-width:none;line-height:1.15">Loading report…</h1>
+        </div>
+        <div class="hero-meta">
+          <div class="stat-card">
+            <span class="stat-label">Status</span>
+            <strong><span id="status-text">—</span></strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Progress</span>
+            <strong><span id="progress-text">—</span></strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel sourcing-panel" style="padding:1.15rem;margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+          <div>
+            <p class="eyebrow">Job progress</p>
+            <span id="status-badge" class="status-badge status-pending">pending</span>
+          </div>
+          <a id="download-btn" href="/api/reports/{{ run_id }}/download"
+             class="btn-download" style="display:none">
+            Download Excel
+          </a>
+        </div>
+
+        <div class="progress-bar" style="margin-top:1rem" id="progress-bar-wrap">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <p class="helper" style="margin-top:0.4rem" id="progress-label"></p>
+      </section>
+
+      <section class="panel table-panel" style="padding:1.15rem">
+        <div class="table-meta">
+          <div>
+            <p class="eyebrow">Live preview</p>
+            <h2 id="preview-count">0 companies enriched so far</h2>
+          </div>
+          <p class="helper" id="preview-note">Updating every 2.5 s while running.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table id="preview-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>NAICS</th>
+                <th>Address</th>
+                <th>Decision Maker</th>
+                <th>Title</th>
+                <th>Email</th>
+                <th>Confidence</th>
+                <th>Industry Article</th>
+              </tr>
+            </thead>
+            <tbody id="preview-body">
+              <tr><td colspan="8" style="text-align:center;color:var(--muted)">Waiting for first results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <script>
+    (function () {
+      var RUN_ID = {{ run_id | tojson }};
+      var pollTimer = null;
+      var isDone = false;
+
+      function esc(s) {
+        if (s == null || s === '') return '';
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setStatusBadge(status) {
+        var badge = document.getElementById('status-badge');
+        badge.textContent = status;
+        badge.className = 'status-badge status-' + status;
+        document.getElementById('status-text').textContent = status;
+      }
+
+      function setProgress(completed, expected, failed) {
+        var pct = expected > 0 ? Math.round((completed + failed) / expected * 100) : 0;
+        document.getElementById('progress-fill').style.width = pct + '%';
+        document.getElementById('progress-text').textContent = completed + ' / ' + expected;
+        document.getElementById('progress-label').textContent =
+          completed + ' completed, ' + failed + ' failed of ' + expected + ' total';
+      }
+
+      function renderTable(rows) {
+        var n = rows.length;
+        document.getElementById('preview-count').textContent =
+          n + (n === 1 ? ' company' : ' companies') + ' enriched so far';
+
+        if (n === 0) {
+          document.getElementById('preview-body').innerHTML =
+            '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Waiting for first results…</td></tr>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var artCell = r.article_title
+            ? '<a href="' + esc(r.article_url) + '" target="_blank" rel="noopener">' + esc(r.article_title) + '</a>'
+            : '';
+          html += '<tr>'
+            + '<td>' + esc(r.company_name) + '</td>'
+            + '<td>' + esc(r.naics_code) + '</td>'
+            + '<td>' + esc(r.address) + '</td>'
+            + '<td>' + esc(r.dm_name) + '</td>'
+            + '<td>' + esc(r.dm_title) + '</td>'
+            + '<td>' + esc(r.dm_email) + '</td>'
+            + '<td>' + (r.dm_email_confidence != null ? Math.round(r.dm_email_confidence * 100) + '%' : '') + '</td>'
+            + '<td>' + artCell + '</td>'
+            + '</tr>';
+        }
+        document.getElementById('preview-body').innerHTML = html;
+      }
+
+      function onComplete(runId) {
+        document.getElementById('download-btn').style.display = 'inline-block';
+        document.getElementById('preview-note').textContent = 'Report complete.';
+        isDone = true;
+        if (pollTimer) clearInterval(pollTimer);
+      }
+
+      function poll() {
+        fetch('/api/reports/' + RUN_ID)
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.id) return; // not found yet
+            document.getElementById('run-prompt').textContent = '';
+            setStatusBadge(data.status);
+            setProgress(data.progress.completed, data.progress.expected, data.progress.failed);
+
+            if (data.status === 'complete' || data.status === 'failed') {
+              onComplete(RUN_ID);
+            }
+          })
+          .catch(function () {});
+
+        fetch('/api/reports/' + RUN_ID + '/preview')
+          .then(function (r) { return r.json(); })
+          .then(function (data) { if (data.rows) renderTable(data.rows); })
+          .catch(function () {});
+      }
+
+      // Fetch run prompt once for the heading
+      fetch('/api/reports/' + RUN_ID)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.id) {
+            // store prompt in heading via status panel
+            // we don't have prompt in the GET /api/reports response — use status as fallback
+            setStatusBadge(data.status);
+            setProgress(data.progress.completed, data.progress.expected, data.progress.failed);
+            if (data.status === 'complete' || data.status === 'failed') {
+              onComplete(RUN_ID);
+            }
+          }
+        });
+
+      fetch('/api/reports/' + RUN_ID + '/preview')
+        .then(function (r) { return r.json(); })
+        .then(function (data) { if (data.rows) renderTable(data.rows); });
+
+      pollTimer = setInterval(poll, 2500);
+    }());
+    </script>
+  </body>
+</html>
